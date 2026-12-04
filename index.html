@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Enjoy - منيو وطلبات المطعم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+<style>
+:root{--ink:#17120f;--chili:#e8381a;--chili-d:#c42a10;--sun:#ffb703;--leaf:#178a4c;--paper:#f5f3f0;--line:#e7e2dc;--mut:#6f665e}
+*{box-sizing:border-box;margin:0}
+body{font-family:Cairo,Tahoma,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+/* الصور */
+.ph{position:relative;overflow:hidden;background:linear-gradient(145deg,hsl(var(--h) 12% 30%),hsl(var(--h) 16% 17%))}
+.ph .fb{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(40px,9vw,72px);font-weight:900;color:rgba(255,255,255,.12)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.ph img.on{opacity:1}
+.ph.has .fb{display:none}
+
+/* الترويسة */
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:44px;height:44px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}
+.brand h1{font-size:19px;font-weight:900;line-height:1.2}
+.pill{background:var(--paper);border:1px solid var(--line);padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+
+/* الواجهة الرئيسية */
+.hero{background:var(--ink);color:#fff;border-radius:24px;margin-top:14px;padding:24px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px;overflow:hidden}
+.hero h2{font-size:clamp(24px,5vw,38px);font-weight:900;line-height:1.25}
+.hero p{margin:8px 0 16px;color:#d6cfc8;font-size:14px;max-width:46ch}
+.btn-main{background:var(--chili);color:#fff;border:0;padding:12px 24px;border-radius:14px;font-weight:800;font-size:15px;transition:background .2s}
+.btn-main:hover{background:var(--chili-d)}
+.hero-note{display:block;margin-top:10px;font-size:12.5px;color:var(--sun);font-weight:700}
+.stack{display:flex;flex-shrink:0}
+.stack .ph{width:92px;height:92px;border-radius:50%;border:4px solid var(--ink);margin-inline-start:-26px}
+.stack .ph:first-child{margin-inline-start:0}
+@media(max-width:560px){.stack{display:none}}
+
+.stack:not(:has(img.on)),#popSec:not(:has(img.on)){display:none}
+.sec-t{display:flex;justify-content:space-between;align-items:baseline;margin:24px 0 10px}
+.sec-t h2{font-size:20px;font-weight:900}
+.sec-t span{font-size:13px;color:var(--mut);font-weight:700}
+
+/* الأكثر طلباً */
+.rail{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.pop{flex:0 0 min(70vw,250px);scroll-snap-align:start;border-radius:20px;overflow:hidden;position:relative;aspect-ratio:4/5;cursor:pointer;color:#fff;box-shadow:0 10px 26px rgba(23,18,15,.18)}
+.pop .ph{position:absolute;inset:0}
+.pop:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(10,6,4,.85))}
+.pop .pi{position:absolute;inset-inline:14px;bottom:12px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.pop h3{font-size:16px;font-weight:800;line-height:1.3}
+.pop b{display:block;font-size:15px;color:var(--sun)}
+
+/* العروض */
+.promos{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin-top:6px}
+.promos::-webkit-scrollbar{display:none}
+.promo{flex:1 0 260px;max-width:340px;border-radius:18px;padding:16px 18px;color:#fff;cursor:pointer}
+.promo h3{font-size:16.5px;font-weight:800;line-height:1.35}
+.promo p{font-size:12.5px;opacity:.92;margin:3px 0 10px}
+.promo i{font-style:normal;background:#fff;color:var(--ink);font-weight:800;font-size:12px;padding:3px 12px;border-radius:99px}
+.pc-purple{background:linear-gradient(120deg,#5b21b6,#8b5cf6)}.pc-green{background:linear-gradient(120deg,#0f766e,#22c55e)}.pc-orange{background:linear-gradient(120deg,#c2410c,#f97316)}.pc-red{background:linear-gradient(120deg,#9f1239,#e8381a)}.pc-dark{background:linear-gradient(120deg,#17120f,#44382e)}
+
+/* البحث والأقسام */
+.bar{position:sticky;top:64px;z-index:20;background:var(--paper);padding:10px 0 8px;margin-top:10px}
+.search{width:100%;padding:12px 16px;border:1px solid var(--line);background:#fff;border-radius:14px;font-size:14.5px;margin-bottom:10px}
+.search:focus{outline:none;border-color:var(--chili);box-shadow:0 0 0 3px rgba(232,56,26,.15)}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{border:1px solid var(--line);background:#fff;padding:8px 15px;border-radius:99px;font-weight:700;font-size:13.5px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center;transition:.2s}
+.cat.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* بطاقات الطعام: الصورة أولاً */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+.cat-h{display:flex;align-items:center;gap:8px;margin:22px 0 12px;font-size:19px;font-weight:900}
+.card{background:#fff;border-radius:20px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;border:1px solid var(--line);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(23,18,15,.12)}
+.cph{aspect-ratio:1/1}
+.tags{position:absolute;top:10px;inset-inline:10px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
+.tag{color:#fff;font-size:11px;font-weight:800;padding:2px 10px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.t-pop{background:var(--chili)}.t-new{background:#0369a1}.t-sale{background:var(--leaf)}
+.rate{position:absolute;bottom:8px;inset-inline-start:8px;z-index:2;background:rgba(255,255,255,.94);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:800}
+.cb{padding:11px 13px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
+.cb h3{font-size:15px;font-weight:800;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cd{font-size:12px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
+.pr b{font-size:16.5px;font-weight:900}.pr s{display:block;font-size:12px;color:#a39a91;line-height:1.1}
+.add{width:40px;height:40px;border-radius:50%;border:0;background:var(--chili);color:#fff;font-size:24px;line-height:1;font-weight:700;box-shadow:0 5px 14px rgba(232,56,26,.35);transition:transform .12s}
+.add:active{transform:scale(.9)}
+.step{display:flex;align-items:center;gap:2px;background:var(--ink);color:#fff;border-radius:99px;padding:3px}
+.step button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:18px;font-weight:800}
+.step b{min-width:22px;text-align:center;font-size:14px}
+.empty{grid-column:1/-1;background:#fff;border:1px dashed #cbbfb3;border-radius:18px;padding:40px 20px;text-align:center;color:var(--mut)}
+
+/* شريط الأوردر */
+.cartwrap{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;pointer-events:none;transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.1)}
+.cartwrap.show{transform:none}
+.cartbar{max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:18px;padding:10px 12px 10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 16px 36px rgba(23,18,15,.4);pointer-events:auto}
+.cartbar small{display:block;color:#d6cfc8;font-size:12px;line-height:1.2}
+.cartbar strong{font-size:17px}
+.checkout{background:var(--chili);color:#fff;border:0;padding:12px 22px;border-radius:13px;font-weight:800;font-size:15px}
+body{padding-bottom:96px}
+
+/* النوافذ */
+.modal{display:none;position:fixed;inset:0;background:rgba(15,10,7,.62);backdrop-filter:blur(3px);z-index:60;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:26px 26px 0 0;max-height:92vh;overflow-y:auto;animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(min-width:700px){.modal{align-items:center;padding:20px}.sheet{border-radius:26px}}
+.sph{aspect-ratio:16/11}
+.xbtn{position:absolute;top:12px;inset-inline-start:12px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.95);font-size:18px;font-weight:800}
+.sb{padding:18px 20px 22px}
+.sb h2{font-size:22px;font-weight:900;line-height:1.3}
+.sb .meta{display:flex;gap:10px;align-items:center;margin:4px 0 8px;color:var(--mut);font-size:13px;font-weight:700}
+.sb p{color:#4a423b;font-size:14.5px}
+.srow{display:flex;gap:12px;align-items:center;margin-top:18px}
+.srow .step{flex-shrink:0}.srow .step button{width:38px;height:38px;font-size:20px}
+.srow .btn-main{flex:1;padding:14px}
+.pad{padding:20px}
+.mh{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.mh h3{font-size:19px;font-weight:900}
+.clear{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:700}
+.ci{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0ebe6}
+.ci .ph{width:58px;height:58px;border-radius:14px;flex-shrink:0}.ci .ph .fb{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(40px,9vw,72px);font-weight:900;color:rgba(255,255,255,.12)}
+.ci div.t{flex:1;min-width:0}.ci small{color:var(--mut)}
+.extras{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.ex{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-top:8px;cursor:pointer}
+.ex input{width:auto;margin:0 0 0 8px;accent-color:var(--chili)}
+.sum{background:#fff4ee;border:1px solid #ffd2bf;border-radius:14px;padding:12px 14px;margin:14px 0;font-size:14px}
+.tot{margin-top:8px;padding-top:8px;border-top:1px dashed #f5ad94;display:flex;justify-content:space-between;font-size:18px;font-weight:900;color:var(--chili-d)}
+input,textarea,select{width:100%;padding:11px 13px;margin-top:10px;border:1px solid #d6cdc4;border-radius:12px;font-size:14.5px;background:#fff}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--chili)}
+.wa{width:100%;background:#25d366;color:#fff;border:0;padding:14px;border-radius:14px;font-size:15.5px;font-weight:800;margin-top:14px;text-decoration:none;display:block;text-align:center}
+.close{width:100%;background:var(--paper);border:1px solid var(--line);padding:11px;border-radius:12px;margin-top:8px;font-weight:700}
+.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;padding:14px;border-radius:12px;line-height:1.8}
+.toast{position:fixed;top:78px;left:50%;transform:translate(-50%,-20px);background:var(--ink);color:#fff;padding:9px 18px;border-radius:99px;font-weight:700;font-size:13.5px;opacity:0;transition:.3s;z-index:90;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <div class="brand"><div id="logoBox"></div><h1 id="storeTitle">Enjoy</h1></div>
+  <span class="pill" id="deliveryPill"></span>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h2 id="heroTitle"></h2><p id="storeSubtitle"></p>
+      <button class="btn-main" onclick="scrollMenu()">شوف المنيو واطلب</button>
+      <span class="hero-note" id="heroNote"></span>
+    </div>
+    <div class="stack" id="heroStack"></div>
+  </section>
+
+  <div id="popSec"><div class="sec-t"><h2>الأكثر طلباً</h2></div><div class="rail" id="popRail"></div></div>
+  <div class="promos" id="promos" style="margin-top:18px"></div>
+
+  <div class="bar" id="menuTop">
+    <input class="search" id="searchInput" type="search" placeholder="ابحث عن صنف بالاسم أو المكونات..." oninput="renderMenu()" />
+    <div class="cats" id="categoryBar"></div>
+  </div>
+  <div class="sec-t" style="margin-top:6px"><h2>قائمة الطعام</h2><span id="itemsCountLabel"></span></div>
+  <div id="menuGrid"></div>
+</main>
+
+<div class="cartwrap" id="cartWrap"><div class="cartbar">
+  <div><small><span id="cartCount">0</span> أصناف في الطلب</small><strong><span id="cartTotal">0</span> ج.م</strong></div>
+  <button class="checkout" onclick="openCart()">إتمام الأوردر</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="itemModal" onclick="if(event.target===this)closeItem()"><div class="sheet" id="sheetBody"></div></div>
+
+<div class="modal" id="cartModal" onclick="if(event.target===this)closeCart()"><div class="sheet pad">
+  <div class="mh"><h3>تفاصيل الأوردر</h3><button class="clear" onclick="clearCart()">تفريغ الأوردر</button></div>
+  <div id="cartItemsList"></div>
+  <div class="extras" id="extrasBox"></div>
+  <select id="orderType" onchange="onOrderTypeChange()"><option value="توصيل للمنزل">توصيل للمنزل</option><option value="استلام من المطعم">استلام من المطعم</option></select>
+  <div class="sum">
+    <div>قيمة الأصناف والإضافات: <strong id="subTotalText">0</strong> ج.م</div>
+    <div id="deliveryRow" style="margin-top:4px">رسوم التوصيل: <strong id="deliveryFeeText">0</strong> ج.م</div>
+    <div class="tot"><span>الإجمالي النهائي</span><span><span id="modalTotal">0</span> ج.م</span></div>
+  </div>
+  <input type="text" id="customerName" placeholder="اسم العميل *" autocomplete="name" />
+  <input type="tel" id="customerPhone" placeholder="رقم هاتف العميل *" autocomplete="tel" />
+  <input type="text" id="customerAddress" placeholder="العنوان بالتفصيل *" />
+  <textarea id="orderNotes" rows="2" placeholder="ملاحظات على الأوردر (اختياري)"></textarea>
+  <button class="wa" onclick="submitOrder()">تأكيد وإرسال الأوردر عبر واتساب</button>
+  <button class="close" onclick="closeCart()">إغلاق</button>
+</div></div>
+
+<div class="modal" id="confirmModal"><div class="sheet pad">
+  <div class="mh"><h3>تم تسجيل أوردرك بنجاح</h3></div>
+  <div class="ok" id="confirmSummary"></div>
+  <a id="reopenWhatsappLink" href="#" target="_blank" rel="noopener" class="wa">فتح رسالة واتساب مرة أخرى</a>
+  <button class="close" onclick="closeConfirmModal()">تم</button>
+</div></div>
+
+<script>
+/* ===== بيانات مشتركة بين تطبيق العملاء ولوحة الإدارة ===== */
+const KEYS = { MENU: "app_restaurant_menu", ORDERS: "app_restaurant_orders", SETTINGS: "app_restaurant_settings", CUSTOMER: "app_restaurant_customer_info", VER: "app_restaurant_data_ver" };
+const DATA_VER = "3";
+const OLD_IMG = ["1513104890138","1626700051175","1519676867240","1573080496219","1621996346565","1568901346375","1626082927389","1562967914","1546069901","1622483767028","1600271886742","1505252585461","1572490122747","1514432324607","1606313564200"];
+const isOldImg = u => !!u && OLD_IMG.some(k => u.includes(k));
+
+const defaultSettings = {
+  restaurantName: "Enjoy",
+  subtitle: "أشهى البيتزا، الكريب، الراب، البرجر، والمشروبات الطازجة",
+  storeLogo: "", whatsappPhone: "201090067824", deliveryFee: 20, freeDeliveryThreshold: 200,
+  adminPassword: "1234", imageFolder: true,
+  categories: [["بيتزا","🍕"],["راب","🌯"],["كريب","🥞"],["بطاطس","🍟"],["مكرونة","🍝"],["برجر","🍔"],["تشكن كرسبي","🍗"],["وجبات الاستريبس","🍤"],["سلطات","🥗"],["مياه غازية","🥤"],["عصائر فريش","🧃"],["سموزي","🍹"],["ميلك شيك","🧋"],["مشروبات ساخنة","☕"],["حلويات","🍰"]].map(([name, icon]) => ({ name, icon })),
+  promos: [
+    { title: "وجبة العيلة بسعر مميز 🍕", text: "بيتزا + مشروبات + حلو", chip: "وفّر 25%", color: "purple", link: "بيتزا" },
+    { title: "توصيل مجاني فوق 200 جنيه 🛵", text: "أسرع توصيل لحد باب البيت", chip: "لفترة محدودة", color: "green", link: "cart" },
+    { title: "خصم 30% على أول طلب 🎉", text: "استخدم كود ENJOY30", chip: "اطلب الآن", color: "orange", link: "برجر" }
+  ],
+  extras: [{ name: "صوص شيدر إضافي", price: 15 }, { name: "تومية / كولسلو", price: 10 }, { name: "باكت بطاطس إضافي", price: 20 }]
+};
+
+const defaultMenu = [
+{ id: 101, name: "بيتزا مارجريتا خضار", category: "بيتزا", price: 90, oldPrice: 0, rating: "4.8", badge: "", desc: "صلصة طماطم طازجة، فلفل، زيتون، جبنة موتزاريلا", image: "", available: true },
+{ id: 102, name: "بيتزا ميكس جبن", category: "بيتزا", price: 120, oldPrice: 135, rating: "4.9", badge: "الأكثر طلباً", desc: "تشكيلة جبن فاخرة مع صوص مميز وعجينة مخبوزة طازجة", image: "", available: true },
+{ id: 103, name: "بيتزا تشكن كرانشي", category: "بيتزا", price: 120, oldPrice: 0, rating: "4.8", badge: "", desc: "قطع فراخ كرانشي مقرمشة مع جبنة موتزاريلا", image: "", available: true },
+{ id: 104, name: "بيتزا تشكن جريل شاورما", category: "بيتزا", price: 120, oldPrice: 0, rating: "4.7", badge: "", desc: "شاورما دجاج متبلة على الجريل مع موتزاريلا", image: "", available: true },
+{ id: 105, name: "بيتزا سجق", category: "بيتزا", price: 120, oldPrice: 0, rating: "4.8", badge: "", desc: "سجق شرقي متبل مع فلفل وزيتون وموتزاريلا", image: "", available: true },
+{ id: 106, name: "بيتزا مفروم", category: "بيتزا", price: 120, oldPrice: 0, rating: "4.7", badge: "", desc: "لحم مفروم متبل مع خضار وموتزاريلا", image: "", available: true },
+{ id: 107, name: "بيتزا تونة", category: "بيتزا", price: 120, oldPrice: 0, rating: "4.6", badge: "", desc: "تونة، بصل، فلفل، زيتون، موتزاريلا", image: "", available: true },
+{ id: 108, name: "بيتزا تشكن رانش باربيكيو", category: "بيتزا", price: 135, oldPrice: 150, rating: "4.9", badge: "جديد", desc: "دجاج متبل مع صوص رانش وباربيكيو وموتزاريلا", image: "", available: true },
+{ id: 201, name: "راب بطاطس", category: "راب", price: 30, oldPrice: 0, rating: "4.6", badge: "", desc: "بطاطس مقرمشة ملفوفة في خبز طازج مع صوصات", image: "", available: true },
+{ id: 202, name: "راب بطاطس موتزاريلا", category: "راب", price: 40, oldPrice: 0, rating: "4.7", badge: "", desc: "بطاطس مقرمشة مع جبنة موتزاريلا ذائبة", image: "", available: true },
+{ id: 203, name: "راب بطاطس شيدر", category: "راب", price: 40, oldPrice: 0, rating: "4.7", badge: "", desc: "بطاطس مقرمشة مع صوص جبنة شيدر غني", image: "", available: true },
+{ id: 204, name: "راب تشكن كرانشي", category: "راب", price: 70, oldPrice: 80, rating: "4.9", badge: "الأكثر طلباً", desc: "فراخ كرانشي مقرمشة مع صوصات وخضار طازجة", image: "", available: true },
+{ id: 205, name: "راب شاورما فراخ", category: "راب", price: 70, oldPrice: 0, rating: "4.8", badge: "", desc: "شاورما فراخ متبلة مع تومية ومخلل", image: "", available: true },
+{ id: 206, name: "راب فاهيتا فراخ", category: "راب", price: 65, oldPrice: 0, rating: "4.8", badge: "", desc: "قطع فاهيتا فراخ مع فلفل ألوان وصوص مميز", image: "", available: true },
+{ id: 207, name: "راب شيش طاووق", category: "راب", price: 65, oldPrice: 0, rating: "4.7", badge: "", desc: "شيش طاووق متبل مشوي مع صوصات شهية", image: "", available: true },
+{ id: 301, name: "كريب بطاطس", category: "كريب", price: 50, oldPrice: 0, rating: "4.6", badge: "", desc: "كريب طازج محشو بطاطس مقرمشة وصوصات", image: "", available: true },
+{ id: 302, name: "كريب كرانشي", category: "كريب", price: 85, oldPrice: 95, rating: "4.9", badge: "الأكثر طلباً", desc: "قطع فراخ كرانشي مقرمشة مع صوصات وجبن", image: "", available: true },
+{ id: 303, name: "كريب زنجر", category: "كريب", price: 80, oldPrice: 0, rating: "4.8", badge: "", desc: "زنجر دجاج حار ومقرمش داخل كريب طازج", image: "", available: true },
+{ id: 304, name: "كريب سجق", category: "كريب", price: 80, oldPrice: 0, rating: "4.8", badge: "", desc: "سجق شرقي متبل مع صوصات مميزة", image: "", available: true },
+{ id: 305, name: "كريب لحمة", category: "كريب", price: 80, oldPrice: 0, rating: "4.7", badge: "", desc: "لحم متبل شهي مع صوصات داخل كريب طازج", image: "", available: true },
+{ id: 306, name: "كريب تشكن جريل شاورما", category: "كريب", price: 85, oldPrice: 0, rating: "4.8", badge: "جديد", desc: "شاورما دجاج مشوية على الجريل مع صوصات", image: "", available: true },
+{ id: 307, name: "كريب ميكس زنجر لحمة", category: "كريب", price: 125, oldPrice: 140, rating: "4.9", badge: "خصم", desc: "ميكس فاخر يجمع بين زنجر الدجاج واللحمة", image: "", available: true },
+{ id: 401, name: "باكت بطاطس", category: "بطاطس", price: 20, oldPrice: 0, rating: "4.7", badge: "", desc: "بطاطس مقرمشة ذهبية تقدم ساخنة", image: "", available: true },
+{ id: 402, name: "باكت بطاطس موتزاريلا", category: "بطاطس", price: 35, oldPrice: 0, rating: "4.8", badge: "", desc: "بطاطس مقرمشة مغطاة بجبنة موتزاريلا", image: "", available: true },
+{ id: 403, name: "باكت بطاطس ستريبس", category: "بطاطس", price: 65, oldPrice: 75, rating: "4.9", badge: "الأكثر طلباً", desc: "بطاطس مقرمشة مع قطع ستريبس دجاج", image: "", available: true },
+{ id: 501, name: "مكرونة نجرسكو", category: "مكرونة", price: 90, oldPrice: 105, rating: "4.9", badge: "الأكثر طلباً", desc: "مكرونة مع قطع دجاج وصوص بشاميل كريمي وجبن", image: "", available: true },
+{ id: 502, name: "مكرونة ألفريدو", category: "مكرونة", price: 80, oldPrice: 0, rating: "4.8", badge: "", desc: "مكرونة بصوص ألفريدو الكريمي الغني", image: "", available: true },
+{ id: 503, name: "مكرونة كرانشي", category: "مكرونة", price: 90, oldPrice: 0, rating: "4.8", badge: "جديد", desc: "مكرونة بصوص مميز مع قطع دجاج كرانشي", image: "", available: true },
+{ id: 504, name: "مكرونة ميكس جبن", category: "مكرونة", price: 80, oldPrice: 0, rating: "4.7", badge: "", desc: "مكرونة غنية بمزيج الأجبان الذائبة", image: "", available: true },
+{ id: 505, name: "مكرونة أرابيتا", category: "مكرونة", price: 75, oldPrice: 0, rating: "4.7", badge: "", desc: "مكرونة بصوص أرابيتا المتبل الشهي", image: "", available: true },
+{ id: 601, name: "كلاسيك بيف برجر", category: "برجر", price: 100, oldPrice: 115, rating: "4.9", badge: "الأكثر طلباً", desc: "برجر لحم بقري مشوي مع صوصات وخضار طازجة", image: "", available: true },
+{ id: 602, name: "تشكن كرسبي برجر", category: "برجر", price: 100, oldPrice: 0, rating: "4.8", badge: "", desc: "قطعة دجاج مقرمشة مع صوصات وخس طازج", image: "", available: true },
+{ id: 701, name: "تشكن كرسبي", category: "تشكن كرسبي", price: 85, oldPrice: 0, rating: "4.8", badge: "", desc: "مايونيز، خس، طماطم، فراخ كرسبي، صوص جبنة", image: "", available: true },
+{ id: 702, name: "تشكن فاير", category: "تشكن كرسبي", price: 90, oldPrice: 0, rating: "4.8", badge: "خصم", desc: "مايونيز، خس، طماطم، قطعة لحم، سموكي باربيكيو", image: "", available: true },
+{ id: 703, name: "تشكن تركي", category: "تشكن كرسبي", price: 100, oldPrice: 0, rating: "4.7", badge: "", desc: "مايونيز، خس، طماطم، فراخ كرسبي، سموكي تركي، صوص جبنة", image: "", available: true },
+{ id: 704, name: "دبل ميكس", category: "تشكن كرسبي", price: 150, oldPrice: 170, rating: "4.9", badge: "الأكثر طلباً", desc: "مايونيز، خس، طماطم، فراخ كرسبي، صوص جبنة، صوص تكساس", image: "", available: true },
+{ id: 801, name: "وجبة استريبس 3 قطع", category: "وجبات الاستريبس", price: 100, oldPrice: 0, rating: "4.8", badge: "", desc: "3 قطع استريبس مقرمشة يقدم معها عيش، بطاطس، تومية", image: "", available: true },
+{ id: 802, name: "وجبة استريبس 4 قطع", category: "وجبات الاستريبس", price: 115, oldPrice: 0, rating: "4.8", badge: "", desc: "4 قطع استريبس مقرمشة يقدم معها عيش، بطاطس، تومية", image: "", available: true },
+{ id: 803, name: "وجبة استريبس 5 قطع", category: "وجبات الاستريبس", price: 150, oldPrice: 165, rating: "4.9", badge: "الأكثر طلباً", desc: "5 قطع استريبس مقرمشة يقدم معها عيش، بطاطس، تومية", image: "", available: true },
+{ id: 804, name: "وجبة استريبس 10 قطع", category: "وجبات الاستريبس", price: 195, oldPrice: 220, rating: "4.9", badge: "خصم", desc: "10 قطع استريبس عائلية يقدم معها عيش، بطاطس، تومية", image: "", available: true },
+{ id: 901, name: "تومية", category: "سلطات", price: 10, oldPrice: 0, rating: "4.8", badge: "", desc: "صوص تومية كريمي طازج", image: "", available: true },
+{ id: 902, name: "كولسلو", category: "سلطات", price: 20, oldPrice: 0, rating: "4.7", badge: "", desc: "سلطة كولسلو طازجة بصوص مميز", image: "", available: true },
+{ id: 903, name: "مخلل", category: "سلطات", price: 5, oldPrice: 0, rating: "4.6", badge: "", desc: "مخلل مشكل طازج", image: "", available: true },
+{ id: 1001, name: "مياه صغيرة", category: "مياه غازية", price: 10, oldPrice: 0, rating: "4.7", badge: "", desc: "زجاجة مياه معدنية صغيرة", image: "", available: true },
+{ id: 1002, name: "بيبسي - سفن - ميريندا", category: "مياه غازية", price: 25, oldPrice: 0, rating: "4.8", badge: "", desc: "مشروب غازي بارد منعش", image: "", available: true },
+{ id: 1003, name: "شويبس أناناس", category: "مياه غازية", price: 25, oldPrice: 0, rating: "4.7", badge: "", desc: "شويبس بطعم الأناناس المنعش", image: "", available: true },
+{ id: 1004, name: "فيروز", category: "مياه غازية", price: 25, oldPrice: 0, rating: "4.7", badge: "", desc: "مشروب شعير بطعم الفواكه", image: "", available: true },
+{ id: 1005, name: "ديو", category: "مياه غازية", price: 25, oldPrice: 0, rating: "4.7", badge: "", desc: "مشروب غازي بارد", image: "", available: true },
+{ id: 1006, name: "بريل", category: "مياه غازية", price: 30, oldPrice: 0, rating: "4.8", badge: "", desc: "مشروب شعير بارد", image: "", available: true },
+{ id: 1007, name: "فانتا", category: "مياه غازية", price: 25, oldPrice: 0, rating: "4.7", badge: "", desc: "مشروب غازي منعش", image: "", available: true },
+{ id: 1101, name: "عصير ليمون نعناع فريش", category: "عصائر فريش", price: 30, oldPrice: 0, rating: "4.9", badge: "الأكثر طلباً", desc: "ليمون طازج مع أوراق النعناع المنعشة", image: "", available: true },
+{ id: 1102, name: "عصير فراولة فريش", category: "عصائر فريش", price: 40, oldPrice: 0, rating: "4.8", badge: "", desc: "عصير فراولة طبيعي طازج", image: "", available: true },
+{ id: 1103, name: "عصير جوافة فريش", category: "عصائر فريش", price: 40, oldPrice: 0, rating: "4.8", badge: "", desc: "عصير جوافة طبيعي طازج", image: "", available: true },
+{ id: 1104, name: "عصير رمان فريش", category: "عصائر فريش", price: 40, oldPrice: 0, rating: "4.8", badge: "", desc: "عصير رمان طبيعي منعش", image: "", available: true },
+{ id: 1105, name: "عصير بطيخ فريش", category: "عصائر فريش", price: 40, oldPrice: 0, rating: "4.7", badge: "", desc: "عصير بطيخ بارد ومنعش", image: "", available: true },
+{ id: 1106, name: "عصير مانجا فريش", category: "عصائر فريش", price: 40, oldPrice: 0, rating: "4.9", badge: "", desc: "عصير مانجا طبيعي غني", image: "", available: true },
+{ id: 1107, name: "عصير موز فريش", category: "عصائر فريش", price: 45, oldPrice: 0, rating: "4.8", badge: "", desc: "عصير موز طازج وكريمي", image: "", available: true },
+{ id: 1201, name: "سموزي ليمون نعناع", category: "سموزي", price: 35, oldPrice: 0, rating: "4.8", badge: "", desc: "سموزي مثلج بالليمون والنعناع", image: "", available: true },
+{ id: 1202, name: "سموزي كوكتيل مشكل", category: "سموزي", price: 55, oldPrice: 0, rating: "4.9", badge: "جديد", desc: "كوكتيل فواكه مشكلة (جوافة - مانجا - فراولة)", image: "", available: true },
+{ id: 1203, name: "سموزي مانجا", category: "سموزي", price: 40, oldPrice: 0, rating: "4.8", badge: "", desc: "سموزي مانجا مثلج ومنعش", image: "", available: true },
+{ id: 1204, name: "سموزي فراولة", category: "سموزي", price: 40, oldPrice: 0, rating: "4.8", badge: "", desc: "سموزي فراولة مثلج وغني", image: "", available: true },
+{ id: 1205, name: "سموزي توت", category: "سموزي", price: 45, oldPrice: 0, rating: "4.8", badge: "", desc: "سموزي توت مثلج بنكهة مميزة", image: "", available: true },
+{ id: 1206, name: "سموزي بطيخ", category: "سموزي", price: 40, oldPrice: 0, rating: "4.7", badge: "", desc: "سموزي بطيخ بارد ومنعش", image: "", available: true },
+{ id: 1301, name: "ميلك شيك أوريو", category: "ميلك شيك", price: 45, oldPrice: 50, rating: "4.9", badge: "الأكثر طلباً", desc: "ميلك شيك كريمي بقطع بسكويت الأوريو", image: "", available: true },
+{ id: 1302, name: "ميلك شيك شوكليت", category: "ميلك شيك", price: 45, oldPrice: 0, rating: "4.8", badge: "", desc: "ميلك شيك شوكولاتة غني وكريمي", image: "", available: true },
+{ id: 1303, name: "ميلك شيك فراولة", category: "ميلك شيك", price: 45, oldPrice: 0, rating: "4.8", badge: "", desc: "ميلك شيك فراولة مثلج ومنعش", image: "", available: true },
+{ id: 1304, name: "ميلك شيك مانجا", category: "ميلك شيك", price: 45, oldPrice: 0, rating: "4.8", badge: "", desc: "ميلك شيك مانجا كريمي شهي", image: "", available: true },
+{ id: 1305, name: "ميلك شيك توت", category: "ميلك شيك", price: 45, oldPrice: 0, rating: "4.7", badge: "", desc: "ميلك شيك توت مثلج", image: "", available: true },
+{ id: 1306, name: "ميلك شيك فانيليا", category: "ميلك شيك", price: 45, oldPrice: 0, rating: "4.7", badge: "", desc: "ميلك شيك فانيليا كلاسيكي ناعم", image: "", available: true },
+{ id: 1307, name: "موهيتو", category: "ميلك شيك", price: 30, oldPrice: 0, rating: "4.8", badge: "", desc: "موهيتو بارد ومنعش", image: "", available: true },
+{ id: 1308, name: "صن شاين", category: "ميلك شيك", price: 30, oldPrice: 0, rating: "4.7", badge: "", desc: "مشروب صن شاين المنعش", image: "", available: true },
+{ id: 1309, name: "آيس كوفي", category: "ميلك شيك", price: 40, oldPrice: 0, rating: "4.8", badge: "", desc: "قهوة مثلجة باردة ومنعشة", image: "", available: true },
+{ id: 1310, name: "آيس كوفي شوكولاتة وفانيليا", category: "ميلك شيك", price: 50, oldPrice: 0, rating: "4.9", badge: "جديد", desc: "آيس كوفي ممزوج بالشوكولاتة والفانيليا", image: "", available: true },
+{ id: 1401, name: "شاي ليبتون", category: "مشروبات ساخنة", price: 10, oldPrice: 0, rating: "4.7", badge: "", desc: "شاي ليبتون ساخن", image: "", available: true },
+{ id: 1402, name: "شاي أحمد Tea", category: "مشروبات ساخنة", price: 15, oldPrice: 0, rating: "4.8", badge: "", desc: "شاي أحمد ساخن فاخر", image: "", available: true },
+{ id: 1403, name: "شاي أخضر", category: "مشروبات ساخنة", price: 10, oldPrice: 0, rating: "4.7", badge: "", desc: "شاي أخضر ساخن", image: "", available: true },
+{ id: 1404, name: "ينسون", category: "مشروبات ساخنة", price: 10, oldPrice: 0, rating: "4.7", badge: "", desc: "مشروب ينسون دافئ", image: "", available: true },
+{ id: 1405, name: "نعناع", category: "مشروبات ساخنة", price: 10, oldPrice: 0, rating: "4.8", badge: "", desc: "مشروب نعناع ساخن ومنعش", image: "", available: true },
+{ id: 1406, name: "قرفة", category: "مشروبات ساخنة", price: 10, oldPrice: 0, rating: "4.7", badge: "", desc: "مشروب قرفة دافئ", image: "", available: true },
+{ id: 1407, name: "كركديه", category: "مشروبات ساخنة", price: 10, oldPrice: 0, rating: "4.7", badge: "", desc: "كركديه ساخن", image: "", available: true },
+{ id: 1408, name: "ليمون ساخن", category: "مشروبات ساخنة", price: 20, oldPrice: 0, rating: "4.7", badge: "", desc: "ليمون دافئ منعش", image: "", available: true },
+{ id: 1409, name: "سحلب", category: "مشروبات ساخنة", price: 35, oldPrice: 0, rating: "4.9", badge: "الأكثر طلباً", desc: "سحلب كريمي ساخن", image: "", available: true },
+{ id: 1410, name: "هوت سيدر", category: "مشروبات ساخنة", price: 30, oldPrice: 0, rating: "4.8", badge: "", desc: "هوت سيدر دافئ ومميز", image: "", available: true },
+{ id: 1411, name: "هوت أوريو", category: "مشروبات ساخنة", price: 35, oldPrice: 0, rating: "4.8", badge: "", desc: "مشروب أوريو ساخن وكريمي", image: "", available: true },
+{ id: 1412, name: "شاي بحليب", category: "مشروبات ساخنة", price: 25, oldPrice: 0, rating: "4.8", badge: "", desc: "شاي ساخن بالحليب", image: "", available: true },
+{ id: 1413, name: "أعشاب بحليب", category: "مشروبات ساخنة", price: 25, oldPrice: 0, rating: "4.7", badge: "", desc: "أعشاب دافئة بالحليب (ينسون - كراوية - قرفة)", image: "", available: true },
+{ id: 1414, name: "كوكتيل أعشاب", category: "مشروبات ساخنة", price: 25, oldPrice: 0, rating: "4.7", badge: "", desc: "كوكتيل أعشاب طبيعية دافئة", image: "", available: true },
+{ id: 1415, name: "قهوة تركي سنجل", category: "مشروبات ساخنة", price: 20, oldPrice: 0, rating: "4.8", badge: "", desc: "قهوة تركية سنجل مضبوطة", image: "", available: true },
+{ id: 1416, name: "قهوة تركي دبل", category: "مشروبات ساخنة", price: 30, oldPrice: 0, rating: "4.9", badge: "", desc: "قهوة تركية دبل بوش غني", image: "", available: true },
+{ id: 1417, name: "نسكافيه", category: "مشروبات ساخنة", price: 35, oldPrice: 0, rating: "4.8", badge: "", desc: "نسكافيه ساخن برغوة ناعمة", image: "", available: true },
+{ id: 1418, name: "هوت شوكليت", category: "مشروبات ساخنة", price: 35, oldPrice: 0, rating: "4.9", badge: "", desc: "شوكولاتة ساخنة غنية وكريمية", image: "", available: true },
+{ id: 1419, name: "قهوة فرنساوي", category: "مشروبات ساخنة", price: 35, oldPrice: 0, rating: "4.8", badge: "", desc: "قهوة فرنساوي بالحليب", image: "", available: true },
+{ id: 1420, name: "كابتشينو", category: "مشروبات ساخنة", price: 35, oldPrice: 0, rating: "4.8", badge: "", desc: "كابتشينو إيطالي برغوة حليب", image: "", available: true },
+{ id: 1501, name: "مولتن كيك", category: "حلويات", price: 60, oldPrice: 0, rating: "4.9", badge: "الأكثر طلباً", desc: "كيك شوكولاتة دافئ بقلب شوكولاتة سائح", image: "", available: true },
+{ id: 1502, name: "شوكليت كيك", category: "حلويات", price: 55, oldPrice: 0, rating: "4.8", badge: "", desc: "كيك شوكولاتة غني وطري", image: "", available: true },
+{ id: 1503, name: "وافل (4 قطع)", category: "حلويات", price: 80, oldPrice: 90, rating: "4.9", badge: "خصم", desc: "وافل مقرمش 4 قطع بصوصات شهية", image: "", available: true }
+];
+
+function loadSettings() { let s = {}; try { s = JSON.parse(localStorage.getItem(KEYS.SETTINGS)) || {}; } catch (e) {} return { ...defaultSettings, ...s }; }
+function loadMenu() {
+  let m; try { m = JSON.parse(localStorage.getItem(KEYS.MENU)); } catch (e) {}
+  if (!Array.isArray(m)) m = defaultMenu.map(x => ({ ...x }));
+  if (localStorage.getItem(KEYS.VER) !== DATA_VER) {
+    // ترحيل: إزالة الصور القديمة المكررة (صورة واحدة لكل قسم) كي لا تظهر صورة لا تطابق الاسم
+    m.forEach(i => { if (!i.image || isOldImg(i.image)) i.image = ""; });
+    try { const s = JSON.parse(localStorage.getItem(KEYS.SETTINGS)); if (s && isOldImg(s.storeLogo)) { s.storeLogo = ""; localStorage.setItem(KEYS.SETTINGS, JSON.stringify(s)); } } catch (e) {}
+    localStorage.setItem(KEYS.MENU, JSON.stringify(m));
+    localStorage.setItem(KEYS.VER, DATA_VER);
+  }
+  return m;
+}
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const iconOf = cat => (settings.categories.find(c => c.name === cat) || {}).icon || "🍴";
+const hueOf = cat => { const i = settings.categories.findIndex(c => c.name === cat); return ((i < 0 ? 7 : i + 1) * 47) % 360; };
+function catList(items) {
+  const used = new Set(items.map(i => i.category));
+  const known = settings.categories.map(c => c.name).filter(n => used.has(n));
+  return [...known, ...[...used].filter(n => !known.includes(n))];
+}
+
+/* ===== مخزن الصور (IndexedDB) — يتسع لعشرات الصور بجودة عالية ===== */
+const idbOpen = () => new Promise((res, rej) => { const r = indexedDB.open("enjoy_images", 1); r.onupgradeneeded = () => r.result.createObjectStore("i"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const idbTx = async (mode, fn) => { const d = await idbOpen(); return new Promise((res, rej) => { const t = d.transaction("i", mode); const rq = fn(t.objectStore("i")); t.oncomplete = () => res(rq && rq.result); t.onerror = () => rej(t.error); }); };
+const idbPut = (k, b) => idbTx("readwrite", s => s.put(b, k));
+const idbGet = k => idbTx("readonly", s => s.get(k));
+const idbDel = k => idbTx("readwrite", s => s.delete(k));
+const urlCache = {};
+async function resolveSrc(ref) {
+  if (!ref) return "";
+  if (!ref.startsWith("idb:")) return ref;
+  if (urlCache[ref]) return urlCache[ref];
+  try { const b = await idbGet(ref.slice(4)); if (b) return (urlCache[ref] = URL.createObjectURL(b)); } catch (e) {}
+  return "";
+}
+
+/* ===== عرض صورة الصنف: صورته الخاصة فقط، وإلا بديل مصمم (لا تتكرر صورة أبدًا) ===== */
+const photoHtml = (it, cls = "", inner = "") =>
+  `<div class="ph ${cls}" style="--h:${hueOf(it.category)}"><span class="fb">${esc((settings.restaurantName||"E").trim().charAt(0).toUpperCase())}</span><img data-pid="${it.id}" alt="${esc(it.name)}">${inner}</div>`;
+const io = ("IntersectionObserver" in window) ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); loadPhoto(e.target); } }), { rootMargin: "300px" }) : null;
+function hydratePhotos(root = document) {
+  root.querySelectorAll("img[data-pid]:not([data-h])").forEach(img => { img.dataset.h = 1; io ? io.observe(img) : loadPhoto(img); });
+}
+async function loadPhoto(img) {
+  const it = menuItems.find(x => String(x.id) === img.dataset.pid);
+  if (!it) return img.remove();
+  const list = [];
+  if (it.image) { const s = await resolveSrc(it.image); if (s) list.push(s); }
+  if (settings.imageFolder !== false) list.push(`images/${it.id}.jpg`, `images/${it.id}.webp`);
+  const next = () => { const u = list.shift(); if (!u) return img.remove(); img.onerror = next; img.onload = () => img.classList.add("on"); img.src = u; };
+  next();
+}
+
+
+let settings = loadSettings();
+let menuItems = loadMenu();
+let selectedCategory = "الكل";
+let cart = [];
+let sheetId = null, sheetQty = 1;
+const $ = id => document.getElementById(id);
+const qtyOf = id => (cart.find(i => i.id === id) || {}).qty || 0;
+const pct = i => (Number(i.oldPrice) > Number(i.price) ? Math.round((1 - i.price / i.oldPrice) * 100) : 0);
+const avail = () => menuItems.filter(i => i.available !== false);
+
+function applySettings() {
+  document.title = `${settings.restaurantName} - منيو وطلبات المطعم`;
+  $("storeTitle").textContent = settings.restaurantName;
+  $("heroTitle").textContent = `اطلب من ${settings.restaurantName} واستمتع`;
+  $("storeSubtitle").textContent = settings.subtitle;
+  $("logoBox").innerHTML = settings.storeLogo
+    ? `<img class="logo" src="${esc(settings.storeLogo)}" alt="شعار المطعم" />`
+    : `<div class="logo">${esc((settings.restaurantName || "E").trim().charAt(0).toUpperCase())}</div>`;
+  const fee = Number(settings.deliveryFee || 0), free = Number(settings.freeDeliveryThreshold || 0);
+  $("deliveryPill").textContent = fee > 0 ? `توصيل ${fee} ج.م` : "توصيل مجاني";
+  $("heroNote").textContent = free > 0 ? `توصيل مجاني للطلبات فوق ${free} ج.م` : "";
+  $("promos").innerHTML = settings.promos.map((p, i) =>
+    `<div class="promo pc-${esc(p.color)}" onclick="promoGo(${i})"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><i>${esc(p.chip)}</i></div>`).join("");
+  $("extrasBox").innerHTML = settings.extras.length
+    ? `<strong>إضافات اختيارية للأوردر:</strong>` + settings.extras.map(e =>
+      `<label class="ex"><span><input type="checkbox" class="order-extra" data-name="${esc(e.name)}" data-price="${Number(e.price) || 0}" onchange="renderCartModal()" /> ${esc(e.name)}</span><strong>+${Number(e.price) || 0} ج.م</strong></label>`).join("")
+    : "";
+}
+function promoGo(i) { const l = settings.promos[i].link; if (l === "cart") openCart(); else selectCategoryAndScroll(l); }
+function loadSavedCustomerInfo() {
+  let s; try { s = JSON.parse(localStorage.getItem(KEYS.CUSTOMER)); } catch (e) {}
+  if (!s) return;
+  if (s.name) $("customerName").value = s.name;
+  if (s.phone) $("customerPhone").value = s.phone;
+  if (s.address) $("customerAddress").value = s.address;
+}
+window.addEventListener("storage", e => {
+  if (e.key === KEYS.MENU) { menuItems = loadMenu(); renderAll(); }
+  if (e.key === KEYS.SETTINGS) { settings = loadSettings(); applySettings(); renderAll(); renderCartModal(); }
+});
+
+function renderAll() { renderHero(); renderPopular(); renderCategories(); renderMenu(); }
+function popular() { const a = avail(); const p = a.filter(i => i.badge === "الأكثر طلباً"); return (p.length ? p : a).slice(0, 10); }
+function renderHero() {
+  $("heroStack").innerHTML = popular().slice(0, 3).map(i => photoHtml(i)).join("");
+  hydratePhotos($("heroStack"));
+}
+function renderPopular() {
+  const p = popular();
+  $("popSec").style.display = p.length ? "" : "none";
+  $("popRail").innerHTML = p.map(i => `
+    <div class="pop" onclick="openItem(${i.id})">${photoHtml(i)}
+      <div class="pi"><div><h3>${esc(i.name)}</h3><b>${i.price} ج.م</b></div>
+      <span data-act="${i.id}" onclick="event.stopPropagation()">${actionHtml(i.id)}</span></div></div>`).join("");
+  hydratePhotos($("popRail"));
+}
+function renderCategories() {
+  const cats = ["الكل", ...catList(avail())];
+  if (!cats.includes(selectedCategory)) selectedCategory = "الكل";
+  $("categoryBar").innerHTML = cats.map(c =>
+    `<button class="cat ${c === selectedCategory ? "on" : ""}" data-c="${esc(c)}" onclick="filterCategory(this.dataset.c)">${esc(c)}</button>`).join("");
+}
+function filterCategory(c) { selectedCategory = c; renderCategories(); renderMenu(); }
+function selectCategoryAndScroll(c) { filterCategory(c); scrollMenu(); }
+function scrollMenu() { $("menuTop").scrollIntoView({ behavior: "smooth" }); }
+function badgeTag(b) { if (!b) return ""; const c = b === "الأكثر طلباً" ? "t-pop" : b === "جديد" ? "t-new" : "t-sale"; return `<span class="tag ${c}">${esc(b)}</span>`; }
+function actionHtml(id) {
+  const q = qtyOf(id);
+  return q
+    ? `<div class="step"><button aria-label="إنقاص" onclick="changeQty(${id},-1)">−</button><b>${q}</b><button aria-label="زيادة" onclick="changeQty(${id},1)">+</button></div>`
+    : `<button class="add" aria-label="أضف إلى الأوردر" onclick="addToCart(${id})">+</button>`;
+}
+function refreshActions() { document.querySelectorAll("[data-act]").forEach(el => { el.innerHTML = actionHtml(Number(el.dataset.act)); }); }
+function cardHtml(i) {
+  const d = pct(i);
+  return `<article class="card" onclick="openItem(${i.id})">
+    ${photoHtml(i, "cph", `<div class="tags">${badgeTag(i.badge)}${d ? `<span class="tag t-sale">-${d}%</span>` : ""}</div><span class="rate">★ ${esc(i.rating || "4.8")}</span>`)}
+    <div class="cb"><h3>${esc(i.name)}</h3><p class="cd">${esc(i.desc || "")}</p>
+      <div class="cf"><div class="pr"><b>${i.price} ج.م</b>${d ? `<s>${i.oldPrice} ج.م</s>` : ""}</div>
+      <span data-act="${i.id}" onclick="event.stopPropagation()">${actionHtml(i.id)}</span></div></div></article>`;
+}
+function renderMenu() {
+  const q = $("searchInput").value.trim().toLowerCase();
+  const list = avail().filter(i => (selectedCategory === "الكل" || i.category === selectedCategory) &&
+    (!q || i.name.toLowerCase().includes(q) || (i.desc || "").toLowerCase().includes(q) || i.category.toLowerCase().includes(q)));
+  $("itemsCountLabel").textContent = `${list.length} صنف`;
+  const box = $("menuGrid");
+  if (!list.length) { box.innerHTML = `<div class="grid"><div class="empty">لا توجد أصناف مطابقة لبحثك حاليًا. جرّب كلمة أخرى أو اختر قسمًا مختلفًا.</div></div>`; return; }
+  if (selectedCategory === "الكل" && !q) {
+    box.innerHTML = catList(list).map(c =>
+      `<h2 class="cat-h">${esc(c)}</h2><div class="grid">${list.filter(i => i.category === c).map(cardHtml).join("")}</div>`).join("");
+  } else {
+    box.innerHTML = `<div class="grid">${list.map(cardHtml).join("")}</div>`;
+  }
+  hydratePhotos(box);
+}
+
+/* تفاصيل الصنف */
+function openItem(id) {
+  const i = menuItems.find(x => x.id === id); if (!i) return;
+  sheetId = id; sheetQty = 1;
+  const d = pct(i);
+  $("sheetBody").innerHTML = `
+    ${photoHtml(i, "sph", `<button class="xbtn" aria-label="إغلاق" onclick="closeItem()">✕</button><div class="tags" style="top:12px;inset-inline-start:60px">${badgeTag(i.badge)}</div>`)}
+    <div class="sb"><h2>${esc(i.name)}</h2>
+      <div class="meta"><span>★ ${esc(i.rating || "4.8")}</span><span>${esc(i.category)}</span></div>
+      <p>${esc(i.desc || "")}</p>
+      <div class="srow"><div class="step"><button aria-label="إنقاص" onclick="sheetChange(-1)">−</button><b id="sheetQ">1</b><button aria-label="زيادة" onclick="sheetChange(1)">+</button></div>
+      <button class="btn-main" id="sheetAdd" onclick="sheetAddNow()"></button></div>
+      ${d ? `<p style="margin-top:10px;color:var(--leaf);font-weight:800">وفّر ${d}% — بدلاً من ${i.oldPrice} ج.م</p>` : ""}
+    </div>`;
+  sheetChange(0);
+  hydratePhotos($("sheetBody"));
+  $("itemModal").style.display = "flex";
+}
+function sheetChange(d) {
+  sheetQty = Math.max(1, sheetQty + d);
+  const i = menuItems.find(x => x.id === sheetId);
+  $("sheetQ").textContent = sheetQty;
+  $("sheetAdd").textContent = `أضف للطلب · ${sheetQty * i.price} ج.م`;
+}
+function sheetAddNow() { addToCart(sheetId, sheetQty); closeItem(); }
+function closeItem() { $("itemModal").style.display = "none"; }
+
+/* السلة */
+let toastT;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1400); }
+function addToCart(id, n = 1) {
+  const p = menuItems.find(i => i.id === id); if (!p) return;
+  const ex = cart.find(i => i.id === id);
+  if (ex) ex.qty += n; else cart.push({ id: p.id, name: p.name, price: Number(p.price), qty: n });
+  updateCartSummary(); refreshActions(); toast(`تمت إضافة ${p.name} ✓`);
+}
+function changeQty(id, d) {
+  const it = cart.find(i => i.id === id); if (!it) return;
+  it.qty += d; if (it.qty <= 0) cart = cart.filter(i => i.id !== id);
+  updateCartSummary(); refreshActions();
+  if ($("cartModal").style.display === "flex") renderCartModal();
+}
+function clearCart() {
+  cart = []; document.querySelectorAll(".order-extra").forEach(cb => cb.checked = false);
+  updateCartSummary(); refreshActions(); renderCartModal();
+}
+function getSelectedExtras() {
+  return [...document.querySelectorAll(".order-extra:checked")].map(cb => ({ name: cb.dataset.name, price: Number(cb.dataset.price) || 0 }));
+}
+function updateCartSummary() {
+  const count = cart.reduce((s, i) => s + i.qty, 0), total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  $("cartCount").textContent = count; $("cartTotal").textContent = total;
+  $("cartWrap").classList.toggle("show", count > 0);
+}
+function onOrderTypeChange() {
+  $("customerAddress").placeholder = $("orderType").value === "استلام من المطعم" ? "موعد الاستلام أو ملاحظة الفرع *" : "العنوان بالتفصيل *";
+  renderCartModal();
+}
+function openCart() { onOrderTypeChange(); $("cartModal").style.display = "flex"; }
+function closeCart() { $("cartModal").style.display = "none"; }
+function closeConfirmModal() { $("confirmModal").style.display = "none"; }
+function totals() {
+  const extras = getSelectedExtras();
+  const subTotal = cart.reduce((s, i) => s + i.price * i.qty, 0) + extras.reduce((s, e) => s + e.price, 0);
+  const isDelivery = $("orderType").value === "توصيل للمنزل";
+  const free = Number(settings.freeDeliveryThreshold || 0), base = Number(settings.deliveryFee || 0);
+  const deliveryFee = isDelivery && cart.length ? (free > 0 && subTotal >= free ? 0 : base) : 0;
+  return { extras, subTotal, isDelivery, deliveryFee, finalTotal: subTotal + deliveryFee, free };
+}
+function renderCartModal() {
+  const t = totals();
+  $("subTotalText").textContent = t.subTotal;
+  $("deliveryFeeText").textContent = t.isDelivery && t.free > 0 && t.subTotal >= t.free ? "0 (مجاني)" : t.deliveryFee;
+  $("deliveryRow").style.display = t.isDelivery ? "block" : "none";
+  $("modalTotal").textContent = t.finalTotal;
+  const list = $("cartItemsList");
+  if (!cart.length) { list.innerHTML = "<p style='color:var(--mut);padding:14px 0'>لا توجد أصناف في الأوردر حاليًا.</p>"; return; }
+  list.innerHTML = cart.map(c => {
+    const it = menuItems.find(x => x.id === c.id) || { id: c.id, name: c.name, category: "" };
+    return `<div class="ci">${photoHtml(it)}<div class="t"><strong>${esc(c.name)}</strong><br/><small>${c.price} × ${c.qty} = ${c.price * c.qty} ج.م</small></div>
+      <div class="step"><button onclick="changeQty(${c.id},-1)">−</button><b>${c.qty}</b><button onclick="changeQty(${c.id},1)">+</button></div></div>`;
+  }).join("");
+  hydratePhotos(list);
+}
+function submitOrder() {
+  if (!cart.length) return alert("من فضلك أضف أصنافًا للأوردر أولًا.");
+  const orderType = $("orderType").value, name = $("customerName").value.trim(), phone = $("customerPhone").value.trim(),
+    address = $("customerAddress").value.trim(), notes = $("orderNotes").value.trim();
+  if (!name || !phone || !address) return alert("من فضلك أدخل الاسم ورقم الهاتف والعنوان/تفاصيل الاستلام.");
+  localStorage.setItem(KEYS.CUSTOMER, JSON.stringify({ name, phone, address }));
+  const { extras, subTotal, isDelivery, deliveryFee, finalTotal } = totals();
+  const orderNumber = "ORD-" + String(Date.now()).slice(-5);
+  const lines = cart.map(i => `${i.name} (${i.qty} × ${i.price}) = ${i.qty * i.price} ج.م`);
+  extras.forEach(e => lines.push(`إضافة: ${e.name} (${e.price} ج.م)`));
+  let log = []; try { log = JSON.parse(localStorage.getItem(KEYS.ORDERS)) || []; } catch (e) {}
+  log.unshift({ orderNumber, time: new Date().toLocaleString("ar-EG"), orderType, name, phone, address, notes, itemsSummary: lines.join("، "), subTotal, deliveryFee, total: finalTotal, status: "جديد" });
+  localStorage.setItem(KEYS.ORDERS, JSON.stringify(log));
+  let msg = `*أوردر جديد: ${orderNumber}*\nالمطعم: ${settings.restaurantName}\nالنوع: ${orderType}\nالعميل: ${name}\nالهاتف: ${phone}\n${isDelivery ? "العنوان" : "الاستلام"}: ${address}\n`;
+  if (notes) msg += `ملاحظات: ${notes}\n`;
+  msg += `\n*الأصناف والإضافات:*\n` + lines.map(l => `- ${l}\n`).join("");
+  if (isDelivery) msg += `رسوم التوصيل: ${deliveryFee} ج.م\n`;
+  msg += `\n*الإجمالي النهائي: ${finalTotal} ج.م*`;
+  const url = `https://wa.me/${settings.whatsappPhone}?text=${encodeURIComponent(msg)}`;
+  clearCart(); $("orderNotes").value = ""; closeCart();
+  $("confirmSummary").innerHTML = `<strong>رقم الأوردر:</strong> ${orderNumber}<br/><strong>النوع:</strong> ${orderType}<br/><strong>الإجمالي النهائي:</strong> ${finalTotal} ج.م`;
+  $("reopenWhatsappLink").href = url;
+  $("confirmModal").style.display = "flex";
+  window.open(url, "_blank");
+}
+
+applySettings(); loadSavedCustomerInfo(); renderAll(); updateCartSummary();
+</script>
+</body>
+</html>
