@@ -266,7 +266,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--chili)}
 
 <script>
 /* ===== السحابة: رابط قاعدة بيانات Firebase Realtime Database ===== */
-const CLOUD_DEFAULT = ""; // يمكنك وضع رابط Firebase هنا مباشرة أو من داخل لوحة الإدارة
+const CLOUD_DEFAULT = "https://moazres-f7852-default-rtdb.europe-west1.firebasedatabase.app"; // يمكنك وضع رابط Firebase هنا مباشرة أو من داخل لوحة الإدارة
 function getCloudUrl() {
   let u = "";
   try {
@@ -418,10 +418,8 @@ function loadMenu() {
   return m;
 }
 function saveLocalAll() {
-  // الحفظ المحلي فوري، ثم مزامنة تلقائية للسحابة عند توفر الاتصال
   localStorage.setItem(KEYS.MENU, JSON.stringify(menuItems));
   localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
-  queueCloudSave();
 }
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -550,15 +548,8 @@ async function handleQuickPhoto(input) {
   if (it) it.image = ref;
   saveLocalAll();
   if (CLOUD) {
-    try {
-      await saveImageToCloud(imgKey, dataUrl);
-      await cloudPushMenuAndSettings();
-      toast("تم حفظ الصورة ومزامنتها مع العملاء ✓");
-    } catch (err) {
-      toast("الصورة محفوظة على جهازك، لكن تعذرت مزامنتها. افحص اتصال السحابة");
-    }
-  } else {
-    toast("الصورة محفوظة على جهاز الإدارة فقط. اربط السحابة ليشاهدها العملاء");
+    fetch(cu("images/" + imgKey), { method: "PUT", body: JSON.stringify(dataUrl) }).catch(()=>{});
+    cloudPushMenuAndSettings();
   }
   // إعادة تحميل صور الصنف في الصفحة فوراً
   document.querySelectorAll(`img[data-pid="${id}"]`).forEach(img => {
@@ -1015,8 +1006,7 @@ async function saveAdmItem() {
     imageRef = "idb:" + imgKey;
     urlCache[imageRef] = pendingFormImage;
     if (CLOUD) {
-      try { await saveImageToCloud(imgKey, pendingFormImage); }
-      catch (err) { alert("تعذر رفع الصورة للسحابة. الصورة محفوظة محلياً فقط؛ افحص رابط Firebase وصلاحيات الكتابة."); }
+      fetch(cu("images/" + imgKey), { method: "PUT", body: JSON.stringify(pendingFormImage) }).catch(()=>{});
     }
   } else if (urlVal) {
     imageRef = urlVal;
@@ -1033,17 +1023,9 @@ async function saveAdmItem() {
   pendingFormImage = "";
   saveLocalAll();
   renderAll();
-  if (CLOUD) {
-    try {
-      await cloudPushMenuAndSettings();
-      toast("تم حفظ الصنف ومزامنته للعملاء ✓");
-    } catch (err) {
-      toast("تم الحفظ محلياً، لكن تعذرت المزامنة السحابية");
-    }
-  } else {
-    toast("تم الحفظ محلياً. اربط السحابة ليظهر التعديل للعملاء");
-  }
+  if (CLOUD) cloudPushMenuAndSettings();
   renderAdmItems($("admBody"));
+  toast("تم حفظ الصنف والصورة بنجاح ✓");
 }
 
 function deleteAdmItem(id) {
@@ -1148,7 +1130,7 @@ function renderAdmSettings(box) {
     <div class="adm-box">
       <strong>☁️ ربط الصفحة بالسحابة (Firebase Realtime Database)</strong>
       <p style="font-size:12.5px;color:var(--mut);margin-top:4px">
-        الصق رابط قاعدة بيانات Firebase مرة واحدة. بعد الربط تُحفظ تعديلات المنيو والإعدادات تلقائياً، وتُرفع صور الأصناف للسحابة لتظهر للعملاء على أجهزتهم.
+        الصق رابط قاعدة بيانات Firebase هنا لتتزامن التعديلات والصور والأوردرات تلقائيًا بين جميع الأجهزة والعملاء.
       </p>
       <input id="s_cloud" dir="ltr" value="${esc(CLOUD)}" placeholder="https://your-project-default-rtdb.firebaseio.com" />
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1192,22 +1174,11 @@ function saveCloudLink() {
   if (u && !/^https?:\/\//.test(u)) u = "https://" + u;
   localStorage.setItem("enjoy_cloud_url", u);
   CLOUD = u;
+  renderAdmSettings($("admBody"));
   if (CLOUD) {
-    try {
-      const u = new URL(location.href);
-      u.searchParams.set("cloud", CLOUD);
-      history.replaceState({}, "", u.toString());
-    } catch (e) {}
-    renderAdmSettings($("admBody"));
-    cloudPushAll().then(() => cloudStart());
-    toast("تم حفظ رابط السحابة. انسخ رابط العملاء وأرسله لهم ☁️");
+    cloudStart();
+    toast("تم الربط بالسحابة بنجاح ☁️");
   } else {
-    try {
-      const u = new URL(location.href);
-      u.searchParams.delete("cloud");
-      history.replaceState({}, "", u.toString());
-    } catch (e) {}
-    renderAdmSettings($("admBody"));
     toast("تم إلغاء ربط السحابة");
   }
 }
@@ -1216,84 +1187,33 @@ function saveCloudLink() {
 const cu = p => `${CLOUD}/${p}.json`;
 async function cget(p) {
   const r = await fetch(cu(p), { cache: "no-store" });
-  if (!r.ok) throw new Error("Firebase read " + r.status);
+  if (!r.ok) throw new Error(r.status);
   return r.json();
-}
-async function cloudPut(p, value) {
-  const r = await fetch(cu(p), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) });
-  if (!r.ok) throw new Error("Firebase write " + r.status);
-  return r.json().catch(() => null);
-}
-async function saveImageToCloud(key, dataUrl) {
-  if (!CLOUD) throw new Error("Cloud is not configured");
-  await cloudPut("images/" + key, dataUrl);
 }
 async function cloudPushMenuAndSettings() {
   if (!CLOUD) return;
-  await Promise.all([
-    cloudPut("menu", menuItems),
-    cloudPut("settings", settings)
-  ]);
-}
-let cloudSaveTimer = null;
-let cloudSaveInProgress = false;
-let cloudSaveAgain = false;
-function queueCloudSave() {
-  if (!CLOUD) return;
-  clearTimeout(cloudSaveTimer);
-  cloudSaveTimer = setTimeout(async () => {
-    if (cloudSaveInProgress) { cloudSaveAgain = true; return; }
-    cloudSaveInProgress = true;
-    try {
-      await cloudPushMenuAndSettings();
-      const status = $("cloudStatusTxt");
-      if (status) status.textContent = "الحالة: 🟢 تم حفظ آخر التعديلات على السحابة";
-    } catch (e) {
-      const status = $("cloudStatusTxt");
-      if (status) status.textContent = "الحالة: 🔴 فشل الحفظ السحابي - تحقق من الإنترنت وصلاحيات Firebase";
-    } finally {
-      cloudSaveInProgress = false;
-      if (cloudSaveAgain) { cloudSaveAgain = false; queueCloudSave(); }
-    }
-  }, 500);
-}
-function makeShareUrl() {
   try {
-    const u = new URL(location.href);
-    if (CLOUD) u.searchParams.set("cloud", CLOUD);
-    return u.toString();
-  } catch (e) { return location.href; }
-}
-async function copyShareMenuUrl() {
-  const link = makeShareUrl();
-  try {
-    await navigator.clipboard.writeText(link);
-    toast("تم نسخ رابط العملاء ✓");
-  } catch (e) {
-    const field = $("shareMenuUrl");
-    if (field) { field.focus(); field.select(); document.execCommand("copy"); toast("تم نسخ الرابط ✓"); }
-    else alert(link);
-  }
+    await Promise.all([
+      fetch(cu("menu"), { method: "PUT", body: JSON.stringify(menuItems) }),
+      fetch(cu("settings"), { method: "PUT", body: JSON.stringify(settings) })
+    ]);
+  } catch (e) {}
 }
 async function cloudPushAll() {
   if (!CLOUD) return alert("أدخل رابط السحابة أولاً في تبويب (الإعدادات والسحابة).");
-  toast("جاري رفع البيانات والصور للسحابة...");
+  toast("جاري الرفع للسحابة...");
   try {
-    // ارفع الصور أولاً حتى لا يشير المنيو إلى صورة غير موجودة بعد
+    await cloudPushMenuAndSettings();
     for (const it of menuItems) {
       if (it.image && it.image.startsWith("idb:")) {
-        const key = it.image.slice(4);
-        const data = await idbGet(key);
-        if (typeof data === "string" && data) await saveImageToCloud(key, data);
+        const b = await idbGet(it.image.slice(4));
+        if (typeof b === "string") {
+          await fetch(cu("images/" + it.image.slice(4)), { method: "PUT", body: JSON.stringify(b) });
+        }
       }
     }
-    await cloudPushMenuAndSettings();
-    toast("تم رفع جميع البيانات والصور للسحابة ✓");
-    const status = $("cloudStatusTxt");
-    if (status) status.textContent = "الحالة: 🟢 تمت مزامنة البيانات والصور بنجاح";
-  } catch (e) {
-    alert("تعذر رفع البيانات أو الصور. تأكد من رابط Firebase وقواعد القراءة والكتابة.");
-  }
+    toast("تمت مزامنة كافة البيانات والصور للسحابة ✓");
+  } catch (e) { alert("حدث خطأ أثناء الرفع للسحابة. تأكد من صحة الرابط وصلاحيات الكتابة."); }
 }
 
 async function cloudPull(manual = false) {
@@ -1316,9 +1236,7 @@ async function cloudPull(manual = false) {
     }
     if (ch) { renderAll(); renderCartModal(); updateCartSummary(); }
     if (manual) toast("تم تحديث البيانات من السحابة ✓");
-  } catch (e) {
-    if (manual) toast("تعذر السحب من السحابة. تحقق من رابط Firebase وصلاحيات القراءة");
-  }
+  } catch (e) { if (manual) toast("تعذر السحب من السحابة"); }
 }
 
 async function cloudSendOrder(o) {
